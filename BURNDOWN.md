@@ -17,7 +17,8 @@ Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). No
 - 01:25 ✅ story-mode fun + teaching PRD (frcds_story_fun_prd_v1.0.md, also in the Games project) (committed: "burndown: story-mode fun + teaching PRD…")
 - 01:26 ✅ concept names instead of C-codes + brighter subtitles; build bumped to v6.8.0 (battery green) (committed: "burndown: concept names instead of C-codes + brigh…")
 - 01:27 ✅ lesson order: quizzes now come before their coach screen so each lesson leads straight into its match; new smoke85 (7 asserts), battery green (committed: "burndown: lesson order: quizzes now come before th…")
-- 01:27 ▶ NEXT: unit 4, in-match coach card
+- 01:28 ✅ in-match coach card (animated sticks + goal + keys through countdown and first 7s, every lesson stage); smoke85 +3, battery green (committed: "burndown: in-match coach card (animated sticks + g…")
+- 01:28 ▶ NEXT: unit 5, finale bracket interstitial
 
 ## Handoff
 (filled at soft-stop or limit)

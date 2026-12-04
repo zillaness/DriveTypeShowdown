@@ -22,6 +22,11 @@ src+=`
   T('coach → straight into the field-centric match', career.active===true&&career.stage==='field_centric');
   career=careerNew();career.node='coach:C5';phase='p2cbeat';career._then=null;career._thenByNode={};careerContinue();
   T('coach:C5 recovers its stage even with no saved continuation', career.stage==='holo_shooter');
+  // ── in-match coach card ──
+  career=careerNew();career.diff='veteran';careerStartStage('tank_hook');texts.length=0;careerCoachCard();
+  T('coach card draws on a lesson stage (TANK DRIVE + its goal)', texts.some(t=>t.indexOf('LESSON · TANK DRIVE')>=0)&&texts.some(t=>t==='Spin in place'));
+  T('every concept has a coach card', ['C1','C2','C3','C4','C5','C6','C7'].every(c=>CAREER_CARD[c]&&CAREER_CARD[c].goal&&CAREER_CARD[c].sticks.length));
+  career.active=false;texts.length=0;careerCoachCard();T('no card outside story mode', texts.length===0);
   console.log('smoke85: '+P+' pass, '+F+' fail');
 })();
 `;
