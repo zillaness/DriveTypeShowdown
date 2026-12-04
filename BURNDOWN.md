@@ -20,7 +20,8 @@ Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). No
 - 01:28 ✅ in-match coach card (animated sticks + goal + keys through countdown and first 7s, every lesson stage); smoke85 +3, battery green (committed: "burndown: in-match coach card (animated sticks + g…")
 - 01:30 ✅ finale bracket screen before every round (round names, rival names, your path; hub CONTINUE resumes the round); smoke85 +7, smoke83 auto-confirms the bracket; battery green (committed: "burndown: finale bracket screen before every round…")
 - 01:33 ✅ story beat screen redesign (scene backdrops, mentor portrait, typewriter dialogue, choice cards, stage chip); smoke83 skips the typewriter for its copy checks; battery green (committed: "burndown: story beat screen redesign (scene backdr…")
-- 01:33 ▶ NEXT: unit 7, journey-map hub
+- 01:34 ✅ journey-map hub (stage path with names + drives, secret detour, rating, allies, knowledge edge, CONTINUE names the next stage); battery green (committed: "burndown: journey-map hub (stage path with names +…")
+- 01:34 ▶ NEXT: unit 8, recap payoff screen
 
 ## Handoff
 (filled at soft-stop or limit)
