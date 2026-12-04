@@ -1,0 +1,20 @@
+# Burndown — 2026-12-04 (reset: unknown; Sam asleep, unattended run)
+Intake skipped (Sam asleep, said "make your own decisions"). Phase 0 usage experiments left PENDING (need Sam as the meter).
+Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). Nothing merged to dev/main, nothing published.
+
+## Queue (ranked)
+1. Story-mode "fun + teaching" PRD (quizzes / gameplay / pacing), the part Sam has to decide
+2. S3 concept names instead of C1..C6 codes + S8 readability
+3. Decision 8: lesson leads straight into its match (move the quizzes)
+4. S4 in-match coach card
+5. S6 finale bracket interstitial
+6. S1 story beat screen redesign (scene + mentor portrait + typewriter + choice cards)
+7. S2 journey-map hub
+8. S7 recap payoff screen
+9. G: race obstacle skins + landscape HUD score plates
+
+## Ledger
+- 01:00 ▶ NEXT: unit 1, story-mode PRD
+
+## Handoff
+(filled at soft-stop or limit)
