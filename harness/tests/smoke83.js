@@ -127,7 +127,7 @@ src+=`
   T('quiz renders', qdrew);
   answerQuiz(true);
   T('ACE the power quiz → chem safe + weapon bonus + → pre:capstone', career.flags.chem==='safe'&&career.bonuses.weapon>0&&career.node==='pre:capstone'&&phase==='p2cbeat');
-  texts.length=0; drawCareerBeat();
+  texts.length=0; career._beatNode=career.node; career._beatDone=true; drawCareerBeat(); // v6.8.0 skip the typewriter so the whole copy renders
   T('pit-lane (safe) copy mentions a heat shield', texts.some(t=>/heat shield|LiFePO4/i.test(t)));
   pick(0);
   T('capstone launches (battlebots, bb2 live)', phase==='p2bb'&&!!bb2);
@@ -135,7 +135,7 @@ src+=`
   // now FLUNK it
   finLane('winner','after:heading_advanced'); pick(0); answerQuiz(false);
   T('FLUNK the power quiz → chem volatile, no weapon bonus', career.flags.chem==='volatile'&&career.bonuses.weapon===0);
-  texts.length=0; drawCareerBeat();
+  texts.length=0; career._beatNode=career.node; career._beatDone=true; drawCareerBeat(); // v6.8.0 skip the typewriter so the whole copy renders
   T('pit-lane (volatile) copy warns of the FLAMETHROWER', texts.some(t=>/FLAMETHROWER|LiPo/i.test(t)));
   pick(0);
   T('VOLATILE chemistry → rival brings the FLAMETHROWER, player has no heat shield', m2.bbLoadout[1].weapon==='flame'&&m2.bbLoadout[0].armor!=='heatshield');
