@@ -24,7 +24,8 @@ Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). No
 - 01:35 ✅ recap payoff screen (ending title over the finals arena + confetti, YOUR RUN timeline, THE STORY card, stat chips; toast no longer covers the title); battery green (committed: "burndown: recap payoff screen (ending title over t…")
 - 01:36 ✅ race barriers skinned in the new looks; CLAUDE.md points at the v6.8.0 story pass; battery green (committed: "burndown: race barriers skinned in the new looks; …")
 - 01:58 ✅ weapon visibility fix (open-front bumpers, darker combat chassis, weapon halo, yellow DOZER blade, softer ring) + smoke84 renders every weapon in every look (committed: "burndown: weapon visibility fix (open-front bumper…")
-- 01:58 ▶ NEXT: ship the same fix live as v6.7.1
+- 01:59 ✅ no FRC bumpers on combat bots (RoboRumble/tank get a team-colored chassis edge) + much fainter team rings (committed: "burndown: no FRC bumpers on combat bots (RoboRumbl…")
+- 01:59 ▶ NEXT: ship v6.7.1 live, then weapon art pass
 
 ## Handoff
 **Done (all on `claude/burndown-2026-12-04`, battery ALL GREEN at every commit, nothing merged to dev/main, Pages still serves v6.7.0):**
