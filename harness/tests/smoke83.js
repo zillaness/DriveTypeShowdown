@@ -8,6 +8,9 @@ const fs=require('fs');let src=fs.readFileSync('/tmp/g.js','utf8');
 src+=`
 ;(function(){
   let P=0,F=0; const T=(l,c)=>{ (c?P++:F++); console.log((c?'ok — ':'FAIL — ')+l); };
+  // v6.8.0: the finale now shows a BRACKET screen (phase p2cbracket) before each round. These walks predate it, so they
+  // auto-confirm TAKE THE FIELD; smoke85 tests the bracket screen itself.
+  {const _cbs=careerBracketShow;careerBracketShow=function(){_cbs();if(phase==='p2cbracket')careerBracketGo();};}
   const driveId=(d)=>{const g=[DRIVES,HOLO_DRIVES,STEER_DRIVES][d.kind==='main'?0:d.kind==='holo'?1:2];return g[d.idx]&&g[d.idx].id;};
   const liveResult=(r)=>{ if(tf2)tf2.result=r; else if(r2)r2.result=r; else if(bb2)bb2.result=r; else if(b2)b2.result=r; };
   const freshAt=(node)=>{career=careerNew();career.node=node||'intro';phase='p2cbeat';};

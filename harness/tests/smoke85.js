@@ -27,6 +27,15 @@ src+=`
   T('coach card draws on a lesson stage (TANK DRIVE + its goal)', texts.some(t=>t.indexOf('LESSON · TANK DRIVE')>=0)&&texts.some(t=>t==='Spin in place'));
   T('every concept has a coach card', ['C1','C2','C3','C4','C5','C6','C7'].every(c=>CAREER_CARD[c]&&CAREER_CARD[c].goal&&CAREER_CARD[c].sticks.length));
   career.active=false;texts.length=0;careerCoachCard();T('no card outside story mode', texts.length===0);
+  // ── finale bracket screen ──
+  career=careerNew();careerApplyEffect({setDiff:'veteran'});careerFinaleStart();
+  T('finale opens on the BRACKET screen (not straight into a match)', phase==='p2cbracket'&&career.node==='bracket'&&career.finale.round===1);
+  T('bracket names a rival per round', Array.isArray(career.finale.opp)&&career.finale.opp.length===career.finale.rounds);
+  texts.length=0;drawCareerBracket();T('bracket renders the round name + TAKE THE FIELD', texts.some(t=>/QUARTERFINAL|SEMIFINAL|ROUND/.test(t))&&texts.some(t=>t.indexOf('TAKE THE FIELD')>=0));
+  const vr=careerRoundName(career.finale,career.finale.rounds-1);T('veteran last round is the RoboRumble TRYOUT', vr==='TRYOUT');
+  const B=careerBracketBtn();p2Click(B.x+5,B.y+5);T('TAKE THE FIELD launches round 1 (ball)', phase==='p2ball'&&!!b2);
+  b2.result=0;careerMatchEnd(0);T('winning a round returns to the bracket at round 2', phase==='p2cbracket'&&career.finale.round===2);
+  phase='p2career';careerGoto(career.node);T('hub CONTINUE resumes the bracket at the same round', phase==='p2cbracket'&&career.finale.round===2);
   console.log('smoke85: '+P+' pass, '+F+' fail');
 })();
 `;

@@ -3697,6 +3697,7 @@ function p2GpItems(){
   else if(phase==='p2career'){const B=careerHubBtns();it.push(B.go);if(B.fresh)it.push(B.fresh);} // hub: CONTINUE/NEW JOURNEY (+ restart)
   else if(phase==='p2cbeat'){const b=career&&careerBeat(career.node);if(b){const R=careerBeatRects(careerBeatButtons(b).length);for(const r of R)it.push(r);}} // CYOA choices / continue
   else if(phase==='p2cquiz'){const Q=career&&career._quiz;if(Q){const q=Q.qs[Q.i];if(q){if(Q.picked==null){const R=careerQuizOptRects(q.opts.length);for(const r of R)it.push(r);}else it.push(careerQuizContRect());}}} // quiz: answer options, then NEXT
+  else if(phase==='p2cbracket'){it.push(careerBracketBtn());} // v6.8.0 bracket: TAKE THE FIELD
   else if(phase==='p2crecap'){const B=careerRecapBtns();it.push(B.again);it.push(B.hub);} // recap: NEW JOURNEY / BACK TO HUB
   it.push(p2BackBtnRect());
   return it;
@@ -6811,6 +6812,7 @@ function careerGoto(ref,thenRef){
   if(ref==='hub'){phase='p2career';careerStore();return;}
   if(ref==='recap'){careerRecapStart();return;}
   if(ref==='finale'){careerFinaleStart();return;}
+  if(ref==='bracket'){careerBracketShow();return;} // v6.8.0 resume a finale at its current round (hub CONTINUE / ESC out of a finale match)
   if(ref&&ref.indexOf('stage:')===0){careerStartStage(ref.slice(6),thenRef);return;}
   career._then=thenRef||null;
   if(thenRef){(career._thenByNode||(career._thenByNode={}))[ref]=thenRef;} // v5.1.273 PERSIST a beat's continuation, keyed by node, so a coach beat can RECOVER it after _then is lost (ESC out of a match / ESC the beat → hub → CONTINUE). Without this, ESCing a coach-launched match stranded you in a coach↔hub soft-lock loop (the stage was unreachable; only a progress-wiping restart escaped).
@@ -6832,7 +6834,7 @@ function careerFinaleStart(){
   const stages=(cfg.stages&&cfg.stages.length)?cfg.stages:['capstone_rumble'];
   career.finale={name:cfg.name,sub:cfg.sub,stages:stages,rounds:stages.length,invite:(cfg.invite==null?-1:cfg.invite),title:cfg.title,ending:cfg.ending,round:1,won:0,active:true,result:null};
   careerStore();
-  careerStartStage(stages[0]); // launch round 1 (rematch budget applies per round)
+  careerBracketShow(); // v6.8.0 the bracket screen first, then round 1 (rematch budget applies per round)
 }
 function careerFinaleRoundLabel(){const fin=career.finale;if(!fin)return'';if(fin.rounds<=1)return'';
   const left=fin.rounds-fin.round; return left===0?'FINAL':left===1?'SEMIFINAL':left===2?'QUARTERFINAL':('ROUND '+fin.round);}
@@ -6950,7 +6952,7 @@ function careerMatchEnd(side){
     if(won||isDraw){
       fin.won++;
       if(fin.round>=fin.rounds){fin.result='champion';fin.active=false;careerStore();careerRecapStart();return;} // ran the table
-      fin.round++;career.flags.finaleRound=fin.round;careerStore();careerStartStage(fin.stages[fin.round-1]);return; // next round (its own mode in the sequence)
+      fin.round++;career.flags.finaleRound=fin.round;careerStore();careerBracketShow();return; // next round (its own mode in the sequence)
     }
     fin.result='eliminated';fin.active=false;careerStore();careerRecapStart();return;                            // knocked out (still graduates)
   }
@@ -7283,6 +7285,32 @@ function careerCoachCard(){
   else{ctx.font='bold 11px Courier New';ctx.fillStyle='#ffd740';ctx.textAlign='right';ctx.fillText('get ready…',x+w-20,y+h-12);}
   ctx.restore();
 }
+// ═══ v6.8.0 FINALE BRACKET interstitial (phase 'p2cbracket'): before every finale round — your path, the round you're about to play, what's left ═══
+const CAREER_RIVALS=['Gearheads','Volt Wolves','Iron Owls','Bolt Bros','Torque Tide','Sprocket Squad','Nuts & Bolts','Circuit Breakers','Gear Grinders','Static Shock','Steel Stingers','Byte Force'];
+function careerBracketShow(){const fin=career&&career.finale;if(!fin||!fin.active){phase='p2career';if(career)careerStore();return;}
+  if(!fin.opp||fin.opp.length<fin.rounds){const pool=CAREER_RIVALS.slice();fin.opp=[];for(let i=0;i<fin.rounds;i++)fin.opp.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
+  career.node='bracket';careerStore();phase='p2cbracket';}
+function careerBracketBtn(){return{x:CW/2-210,y:CH-96,w:420,h:52};}
+function careerBracketGo(){const fin=career&&career.finale;if(!fin||!fin.active){phase='p2career';return;}sfx('click');careerStartStage(fin.stages[fin.round-1]);}
+function careerBracketClick(mx,my){if(inR(mx,my,careerBracketBtn()))careerBracketGo();}
+function careerRoundName(fin,i){if(fin.invite>=0&&i>=fin.invite)return'TRYOUT';const br=fin.invite>=0?fin.invite:fin.rounds,left=br-1-i;return left===0?'FINAL':left===1?'SEMIFINAL':left===2?'QUARTERFINAL':'ROUND '+(i+1);}
+function drawCareerBracket(){const fin=career&&career.finale;p2Chrome(fin?String(fin.name).toUpperCase():'TOURNAMENT',fin?fin.sub:'');if(!fin)return;
+  const n=fin.rounds,cur=Math.max(0,Math.min(n-1,fin.round-1)),t=performance.now()/1000,cst=CAREER_STAGES[fin.stages[cur]]||{};
+  ctx.textAlign='center';ctx.font='bold 34px Courier New';ctx.fillStyle='#ffd740';ctx.fillText(careerRoundName(fin,cur),CW/2,150);
+  ctx.font='14px Courier New';ctx.fillStyle='#9aa0c8';ctx.fillText('Round '+(cur+1)+' of '+n+'  ·  '+(cst.mode==='battlebots'?'RoboRumble':'ball match')+(fin.opp?'  ·  vs '+fin.opp[cur]:''),CW/2,176);
+  const gap=36,cw=Math.min(240,(CW-120-(n-1)*gap)/n),ch=170,tw=n*cw+(n-1)*gap,x0=CW/2-tw/2,y=250;
+  for(let i=0;i<n;i++){const x=x0+i*(cw+gap),done=i<cur,now=i===cur,st=CAREER_STAGES[fin.stages[i]]||{},rumble=st.mode==='battlebots';
+    if(i>0){ctx.strokeStyle=i<=cur?'#44ffaa':'rgba(140,150,200,0.35)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-gap+4,y+ch/2);ctx.lineTo(x-4,y+ch/2);ctx.stroke();}
+    if(now){const p=0.5+0.5*Math.sin(t*4);ctx.save();ctx.shadowColor='#ffd740';ctx.shadowBlur=12+10*p;ctx.strokeStyle='#ffd740';ctx.lineWidth=3;rr(x-6,y-6,cw+12,ch+12,16);ctx.stroke();ctx.restore();}
+    ctx.fillStyle=done?'rgba(16,58,40,0.92)':now?'rgba(58,48,16,0.92)':'rgba(18,20,38,0.92)';rr(x,y,cw,ch,12);ctx.fill();
+    ctx.strokeStyle=done?'#44ffaa':now?'#ffd740':(rumble?'rgba(255,90,140,0.55)':'rgba(120,130,200,0.4)');ctx.lineWidth=2;rr(x,y,cw,ch,12);ctx.stroke();
+    ctx.textAlign='center';ctx.font='bold 13px Courier New';ctx.fillStyle=done?'#44ffaa':now?'#ffd740':'#8a90bc';ctx.fillText(careerRoundName(fin,i),x+cw/2,y+30);
+    ctx.font='bold 17px Courier New';ctx.fillStyle=done?'#cfeedd':now?'#ffffff':'#6a72a0';ctx.fillText((done||now)?'vs '+((fin.opp&&fin.opp[i])||'???'):'vs  ?',x+cw/2,y+74);
+    ctx.font='12px Courier New';ctx.fillStyle='#9aa0c8';ctx.fillText(rumble?'RoboRumble':'ball match',x+cw/2,y+100);
+    ctx.font='bold 14px Courier New';ctx.fillStyle=done?'#44ffaa':now?'#ffd740':'#5a6290';ctx.fillText(done?'✓ WON':now?'▶ UP NEXT':'locked',x+cw/2,y+142);}
+  ctx.font='13px Courier New';ctx.fillStyle='#c4c9ee';ctx.textAlign='center';ctx.fillText('Win '+(n-cur)+' more to become '+fin.title+'.',CW/2,y+ch+56);
+  const B=careerBracketBtn(),p=0.5+0.5*Math.sin(t*3);ctx.fillStyle='#0f3a26';rr(B.x,B.y,B.w,B.h,14);ctx.fill();ctx.strokeStyle='#44ffaa';ctx.lineWidth=2+p;rr(B.x,B.y,B.w,B.h,14);ctx.stroke();
+  ctx.fillStyle='#44ffaa';ctx.font='bold 19px Courier New';ctx.fillText('▶  TAKE THE FIELD',CW/2,B.y+33);}
 function p2TourBtnRect(){return{x:CW/2-260,y:544,w:520,h:44};}
 function p2RecBtnRect(){return{x:CW/2-130,y:622,w:260,h:34};}
 function drawH2HRec(){
@@ -7744,6 +7772,7 @@ function p2Back(){
   else if(phase==='p2cbeat'){phase='p2career';}                      // a beat → back to the hub
   else if(phase==='p2cquiz'){career._quiz=null;phase='p2career';}    // quiz → abandon to the hub (CONTINUE restarts it)
   else if(phase==='p2crecap'){phase='p2career';}                     // recap → back to the hub
+  else if(phase==='p2cbracket'){phase='p2career';}                   // v6.8.0 bracket → hub (CONTINUE returns to the bracket)
   else if(tour&&tour.qual&&(phase==='p2race'||phase==='p2tank'||phase==='p2ball'||phase==='p2bb')){tourQualDone(Infinity,'SKIP');} // v5.1.244 Esc skips a qualifier run (any mode) → seeds last
   else if(phase==='p2race'&&tour&&tour.cur){r2=null;applyLayout('land2p');tour.cur=null;phase='p2tbracket';}
   else if((phase==='p2tank'||phase==='p2ball'||phase==='p2bb')&&tour&&tour.cur){r2=null;tf2=null;bb2=null;tfObs=null;b2Teardown();applyLayout('land2p');tour.cur=null;phase='p2tbracket';} // v5.1.274 +p2bb: ESC out of a tournament RoboRumble result → back to the bracket (was missing → ESC did nothing)
@@ -7900,6 +7929,7 @@ function p2Click(mx,my){
   }else if(phase==='p2career'){careerHubClick(mx,my);return;
   }else if(phase==='p2cbeat'){careerBeatClick(mx,my);return;
   }else if(phase==='p2cquiz'){careerQuizClick(mx,my);return;
+  }else if(phase==='p2cbracket'){careerBracketClick(mx,my);return;
   }else if(phase==='p2crecap'){careerRecapClick(mx,my);return;
   }else if(phase==='p2tnames'||phase==='p2tqual'||phase==='p2tbracket'||phase==='p2tdraft'){
     tourClick(mx,my);return;
@@ -8225,6 +8255,7 @@ function p2Draw(){
   if(phase==='p2career'){drawCareerHub();return;}
   if(phase==='p2cbeat'){drawCareerBeat();return;}
   if(phase==='p2cquiz'){drawCareerQuiz();return;}
+  if(phase==='p2cbracket'){drawCareerBracket();return;}
   if(phase==='p2crecap'){drawCareerRecap();return;}
   if(phase==='p2race'){drawP2Race();return;}
   if(phase==='p2tank'){drawP2Tank();return;}
@@ -11011,7 +11042,7 @@ requestAnimationFrame(loop);
   v5.1.21 (2026-06-14): TANK-FIGHT CPU HONORS ITS DRIVE TYPE. The tank-fight CPU no longer slides like swerve regardless of drive. Swerve/holo still strafe freely (the common case); tank/arcade/steer now drive like a tank — they steer the BODY toward where they're travelling to relocate and navigate around cover, and lock onto the foe only when settled in a clear firing pose (then hold the range band and shoot). This is the fix deferred in v5.1.20, now working: it paths around obstacle maps and wins (every drive type beats an idle foe in-harness; tank/arcade close from full court and win). The obstacle-RACE CPU is left holonomic for now (free-strafe is the common pick there). Full battery green (smoke38's arcade duel exercises the non-strafe path). Single file, no assets.
   v5.1.20 (2026-06-14): CHAMPION TANK DODGE BUFF. The tank bullet-dodge is stronger at the top end (scaled by sharpness): detection range 408->495px, lateral catch ~101->124px, sidestep strength ~4x->5.3x, so a sharp CHAMPION evades far more incoming fire (lower tiers improve modestly too). NOTE / KNOWN: in tank-fight and obstacle-race the CPU still moves holonomically (free strafe) regardless of its drive type — the human respects its drive (tank/arcade/steer don't strafe) but the CPU does not. A fix was attempted and reverted: the tank/race CPU navigates AROUND obstacles by strafing, so locking it to heading-only motion makes it drive straight into cover and stall (it won't turn off-target to path around). Proper support needs obstacle-aware steering in those brains — deferred. Full battery green. Single file, no assets.
   v5.1.19 (2026-06-14): RAMMING ON LEFT TRIGGER + DASH/RAM BUFF + RACE DASH. (1) RAMMING boost moved from Right Bumper to LEFT TRIGGER — RB (and LB) are the sensitivity controls, so RB collided too; LT is otherwise unbound (it only appeared in the controller-map display). RT/A still fire, so RAM + MACHINE GUN coexist. Keyboard boost stays on Shift. (2) Dash/ram buffed: faster (speed mul 2.6->3.2) and farther (duration 0.22s->0.30s), with a harder ram (knockback 44->56); cooldown and stun unchanged. (3) The dash now works in the H2H OBSTACLE RACE — a held boost briefly speeds the racer up (separate lanes, so it's a pure dash, no tackle); human-only, requires the RAMMING cheat. Full battery green. Single file, no assets. (NOTE: investigated CHAMPION 'one ball at a time' — it's the sticky-plow capture cone filling up at the gap, a balance-sensitive design limit, left as-is pending a decision on widening the scoop.)
-  v6.8.0 (2026-12-04, overnight burndown on claude/burndown-2026-12-04, NOT yet on Pages): STORY PASS (screens + lesson flow, per Sam's 2026-12-04 answers). Items: (3) IN-MATCH COACH CARD: every lesson stage shows the drive's sticks (animated), one goal and the keyboard keys through the countdown and the first 7s of play, then fades; reappears on each rematch. (2) lesson order: the shop/fab quizzes now come BEFORE their coach screen, so each lesson leads straight into its match (quiz beats carry nextThen; careerCoachThen derives it). (1) concept names everywhere instead of C1..C7 codes (hub, lesson badge, recap) + brighter screen subtitles in the non-original looks.
+  v6.8.0 (2026-12-04, overnight burndown on claude/burndown-2026-12-04, NOT yet on Pages): STORY PASS (screens + lesson flow, per Sam's 2026-12-04 answers). Items: (4) FINALE BRACKET screen (phase p2cbracket) before every finale round: round name (QUARTERFINAL/SEMIFINAL/FINAL/TRYOUT), your path with rival team names, what's left; career.node='bracket' so hub CONTINUE resumes the current round instead of restarting the finale. (3) IN-MATCH COACH CARD: every lesson stage shows the drive's sticks (animated), one goal and the keyboard keys through the countdown and the first 7s of play, then fades; reappears on each rematch. (2) lesson order: the shop/fab quizzes now come BEFORE their coach screen, so each lesson leads straight into its match (quiz beats carry nextThen; careerCoachThen derives it). (1) concept names everywhere instead of C1..C7 codes (hub, lesson badge, recap) + brighter screen subtitles in the non-original looks.
   v6.7.0 (2026-12-04): LOOKS - four selectable graphics skins for the landscape match modes (ball, tank, RoboRumble, race, story-mode matches): ORIGINAL (the untouched classic renderer), NEON (glowing grid + walls, robot halos + motion trails), FRC (grey carpet / steel combat floor with plate seams, bolts + hazard stripes, polycarb + aluminum perimeter, aluminum chassis with FRC bumpers in the alliance color) and HYBRID (FRC field + robots with neon trails, bumper LED strips, glow sparks + vignette; the new default). The ball plow keeps a dark outline in every look and the bumpers open at the front so the plow always reads; RoboRumble weapons are untouched. New FX layer in every non-original look: impact sparks (mode-agnostic speed-drop detection), weapon/bullet hit sparks + a white hit flash, fireball + smoke + shockwave explosions for every blast, scorch decals that persist for the RoboRumble/tank match, goal bursts in the scorer color, camera shake (new Screen Shake toggle; honors prefers-reduced-motion) and a soft impact flash. Field layers are cached offscreen (one drawImage per frame). Non-original looks also switch canvas UI text from Courier New to a system sans stack. Settings: Look (cycles ORIGINAL / NEON / FRC / HYBRID, saved as frcds_look) + Screen Shake (frcds_shake). Portrait single player always uses the classic renderer. smoke84 (37 asserts) covers persistence, gating, settings rows, every mode x look drawing, FX spawn rules and decal reset.
   v6.6.0 (2026-07-29): RENDER SCALE cheat - run the game at 1440p / 4K. Sam plays on a 4K panel that reports devicePixelRatio 1, so fitCanvas sized the backing store at 1280x720 and let the browser stretch it - visibly soft. Everything on this canvas is VECTOR art redrawn from scratch every frame (drawInner re-applies ctx.setTransform(C._dpr,...)), so a bigger backing store is REAL extra detail, not an upscale - the only thing standing between the player and a sharp 4K frame was the hardcoded Math.min(devicePixelRatio,2) cap. New RENDER SCALE slider in the cheat menu steps a RSCALES lookup [AUTO,1,1.5,2,3] via renderScaleIdx; index 0 = AUTO and preserves the historical capped-DPR behavior EXACTLY, every other index forces that multiplier. Logical coordinates (CW/CH) and the CSS size are untouched - only C.width/C.height/C._dpr move - so nothing else in the game can tell the difference. The setter calls fitCanvas() so the resolution changes LIVE with the menu open, and the value label computes its dimensions from the CURRENT layout (AUTO / 1x 1280x720 / 1.5x 1920x1080 / 2x 2560x1440 / 3x 3840x2160) rather than hardcoding, since legacy/portrait geometry differs. Wired into anyCheat() (a non-AUTO scale taints records like any other cheat) and cheatsAllOff() (back to AUTO + an immediate refit). RSCALES/renderScaleIdx are declared UP by fitCanvas, not down in the cheat-globals block, because applyLayout() runs at top level long before that block - a let/const down there would still be in its temporal dead zone and throw on boot. LANDSCAPE ONLY (Sam): portrait lists every cheat in ONE column at 19px pitch and is already near overflow, so the row carries a land:true flag and is skipped there. The flag is a SKIP, never a filter - drawKonami._rows is index-aligned with CHEATS and all four input paths pair CHEATS[i] with rows[i], so a hidden row still pushes an off-screen zero-height placeholder (aligned with the visible column x, which keeps the portrait one-column assert honest) and every hit test misses on its own. Layout now walks a separate VISIBLE-row counter and splits the columns on the visible count; cheatMove/cheatAdjust step over hidden rows so focus never lands on one, cheatToggle no-ops on one, and drawKonami snaps a stale focus forward so the description line can never show a hidden cheat. Also added optional per-row trk/valW so RENDER SCALE's long value label gets a wider value column instead of colliding with its own slider track. NOT done deliberately: getContext('2d') is left alone - Canvas 2D is already GPU-accelerated in Chromium and this file never reads back, so {alpha:false,desynchronized:true} is a plausible future micro-optimisation but pure added risk here. Verified in headless Chromium: C.width x C.height measured 1280x720 / 1920x1080 / 2560x1440 / 3840x2160 at the four explicit steps, AUTO restores the original value, a 4K frame renders sharp and correctly laid out, and the portrait menu neither shows the row nor mis-hits its neighbours. Full battery ALL GREEN.
   v6.5.2 (2026-07-07): FAVICON + SPLASH VERSION + LICENSE HEADER. (1) FAVICON - replaced the Rambots gearhead tab icon with the game's OWN art: a top-down green Tank-Drive robot (the wireframe dark chassis + #00e676 green outline, funnel scoop, side treads - reproduced from drawRobot geometry/colors) with DTS centered in the body, scoop pointing up, whole icon centered, NO direction arrow (Sam art-direction). Inlined as _logoFav (base64 SVG data-URI, single-file ethos) + the runtime <link rel=icon> now points at it instead of _logoMain. (2) SPLASH VERSION - the splash landing screen now shows the game version under the Team 2204 Rambots subtitle, driven by a new GAME_VERSION const (keep it in sync with the header version each ship). (3) LICENSE HEADER - added the GPL-3.0-or-later WITH Commons Clause (non-commercial) copyright notice (c) Projects and Mods to the file head (see LICENSE / LICENSE-ASSETS). No gameplay/logic changes; full battery ALL GREEN.
