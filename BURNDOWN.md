@@ -14,8 +14,9 @@ Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). No
 9. G: race obstacle skins + landscape HUD score plates
 
 ## Ledger
-- 01:25 ✅ story-mode fun + teaching PRD (frcds_story_fun_prd_v1.0.md, also in the Games project) — committed 1436a43
-- 01:25 ▶ NEXT: unit 2, concept names + readability (bump build to v6.8.0)
+- 01:25 ✅ story-mode fun + teaching PRD (frcds_story_fun_prd_v1.0.md, also in the Games project) (committed: "burndown: story-mode fun + teaching PRD…")
+- 01:26 ✅ concept names instead of C-codes + brighter subtitles; build bumped to v6.8.0 (battery green) (committed: "burndown: concept names instead of C-codes + brigh…")
+- 01:26 ▶ NEXT: unit 3, lesson leads straight into its match (move quizzes)
 
 ## Handoff
 (filled at soft-stop or limit)
