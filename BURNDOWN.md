@@ -26,4 +26,16 @@ Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). No
 - 01:36 ▶ NEXT: queue done; write handoff
 
 ## Handoff
-(filled at soft-stop or limit)
+**Done (all on `claude/burndown-2026-12-04`, battery ALL GREEN at every commit, nothing merged to dev/main, Pages still serves v6.7.0):**
+- `frcds_story_fun_prd_v1.0.md`: the "not fun / doesn't teach" fix (drill-then-duel stages, concept meter, spot-the-drive quiz, pacing). 5 open questions for Sam. Also in the Games project.
+- Build bumped to `drive_showdown_v6.8.0.html` = STORY PASS: concept names (no C-codes), lesson order (quiz → coach → straight into the match), in-match coach card, finale bracket screen, VN story beat screen (scene + mentor + typewriter + choice cards), journey-map hub, recap payoff screen, race barrier skins.
+- Tests: new `smoke85.js` (17 asserts); `smoke83` now auto-confirms the bracket and skips the typewriter for its copy checks (no assert removed).
+- Verified: a full browser playthrough (Veteran lane, every beat, quiz, match and finale round) reaches the recap with zero page errors.
+
+**In flight:** nothing.
+
+**Not done / next session:**
+- Sam's answers to the story-fun PRD, then Phase 0 (one drill + concept meter, kill gate).
+- Promote v6.8.0 to dev/main once Sam has looked at it.
+- Landscape HUD score plates (G5) and portrait/experimental modes for LOOKS.
+- Phase 0 usage-mechanics experiments still PENDING (need Sam as the meter).
