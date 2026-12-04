@@ -25,7 +25,8 @@ Branch: claude/burndown-2026-12-04 (off claude/graphics-looks = live v6.7.0). No
 - 01:36 ✅ race barriers skinned in the new looks; CLAUDE.md points at the v6.8.0 story pass; battery green (committed: "burndown: race barriers skinned in the new looks; …")
 - 01:58 ✅ weapon visibility fix (open-front bumpers, darker combat chassis, weapon halo, yellow DOZER blade, softer ring) + smoke84 renders every weapon in every look (committed: "burndown: weapon visibility fix (open-front bumper…")
 - 01:59 ✅ no FRC bumpers on combat bots (RoboRumble/tank get a team-colored chassis edge) + much fainter team rings (committed: "burndown: no FRC bumpers on combat bots (RoboRumbl…")
-- 01:59 ▶ NEXT: ship v6.7.1 live, then weapon art pass
+- 02:03 ✅ weapon FX: flamethrower fire/embers/smoke, jet exhaust plume, spinner/buzzsaw/drill sparks; effects skip the dark halo (committed: "burndown: weapon FX: flamethrower fire/embers/smok…")
+- 02:03 ▶ NEXT: ship as v6.7.2 live
 
 ## Handoff
 **Done (all on `claude/burndown-2026-12-04`, battery ALL GREEN at every commit, nothing merged to dev/main, Pages still serves v6.7.0):**
