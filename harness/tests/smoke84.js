@@ -51,6 +51,9 @@ src+=`
   // the scorch decals reset when a new match starts
   starts.bb();LOOK='hybrid';lookBoom(FX+100,FY+100,null,false);const nDec=LK.decals.length;starts.bb();phase='p2bb';lookFxFrame();
   ok('scorch decals reset on a new RoboRumble match', nDec>0&&LK.decals.length===0);
+  // v6.7.1 every RoboRumble weapon renders in every look (they sat under the closed bumper before)
+  starts.bb();{const ids=BB_WEAPONS.filter(w=>w.id!=='none').map(w=>w.id);let bad=[];for(const lk of LOOKS){LOOK=lk;for(const id of ids){bb2.bots[0].ld.weapon=id;try{bbDrawWeapon(bb2.bots[0]);}catch(e){bad.push(lk+'/'+id+': '+e.message);}}}
+    ok('bbDrawWeapon draws every weapon in every look'+(bad.length?' ('+bad.slice(0,3).join('; ')+')':''), bad.length===0);}
   LOOK='hybrid';
   console.log('smoke84: '+P+' pass, '+F+' fail');
 })();
